@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Amaravati GIS Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+body { margin: 0; }
+#map { height: 100vh; }
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<script src="layers.js"></script>
+
+<script>
+
+// Create map
+var map = L.map('map').setView([16.5062, 80.6480], 12);
+
+// Base map
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: "© OpenStreetMap"
+}).addTo(map);
+
+var overlays = {};
+var layerControl = L.control.layers(null, overlays, {collapsed:true}).addTo(map);
+
+// Load layers from layers.js list
+layerFiles.forEach(function(file) {
+
+    fetch("geojson/" + file)
+    .then(res => res.json())
+    .then(data => {
+
+        var layer = L.geoJSON(data, {
+    style: function () {
+        return {
+            color: "#ff0000",
+            weight: 2,
+            fillOpacity: 0.3
+        };
+    },
+    pointToLayer: function (feature, latlng) {
+        return L.circleMarker(latlng, {
+            radius: 5,
+            fillColor: "#00ff00",
+            color: "#000",
+            weight: 1,
+            fillOpacity: 0.8
+        });
+    }
+});
+
+        var layerName = file.replace(".geojson","");
+        var layer = L.geoJSON(data, {
+
+    style: function () {
+        return {
+            color: "#ff0000",
+            weight: 2,
+            fillColor: "#ff8800",
+            fillOpacity: 0.4
+        };
+    },
+
+    pointToLayer: function (feature, latlng) {
+        return L.circleMarker(latlng, {
+            radius: 6,
+            fillColor: "#00ff00",
+            color: "#000",
+            weight: 1,
+            fillOpacity: 1
+        });
+    }
+
+});
+
+        overlays[layerName] = layer;
+        layer.bringToFront();
+        map.on('overlayadd', function (e) {
+    map.fitBounds(e.layer.getBounds());
+});
+        layerControl.addOverlay(layer, layerName);
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>
